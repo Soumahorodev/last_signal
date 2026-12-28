@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LAST SIGNAL</title>
+<meta name="claude:search" content="Jeu de survie et d'exploration en français, vu de dessus et joué en temps réel. On a sept jours pour fouiller une ville abandonnée à la lampe torche, éviter ou combattre les Parasites, fabriquer son équipement et trouver l'origine d'un signal radio. Ambiance sombre et pluvieuse, défi du jour, plusieurs fins.">
+<meta name="description" content="Tu te réveilles dans une ville abandonnée. Tu as 7 jours pour survivre et trouver l'origine du signal.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#071012">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071012'/%3E%3Cpath d='M16 27V13M9 19a9 9 0 0 1 0-12M23 19a9 9 0 0 0 0-12' stroke='%23ff6a4d' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23ff6a4d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Saira+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="world" hidden aria-label="La ville"></canvas>
+<div id="hud" hidden></div>
+<main id="screen"></main>
+<div id="modal" role="dialog" aria-modal="true" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="fade"></div>
+<noscript>LAST SIGNAL a besoin de JavaScript.</noscript>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/net.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/mapgen.js"></script>
+<script src="js/world.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
