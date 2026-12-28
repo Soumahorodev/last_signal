@@ -43,7 +43,7 @@
   LS.on('talk', St.talk);
 
   // ---------- intro ----------
-  St.intro = () => U.note({ t: 'Station Halden, 7 h', x: 'Tu te réveilles sur un quai de métro, dans une veste qui n\'est pas la tienne. Dehors, la ville est allumée, propre, et vide. Ta montre est arrêtée à 3 h 17.', then: () => U.note({ t: 'Un vieil homme', x: '« Ah. Vivant. Je suis Ilyas. Il y a une voix à la radio depuis cette nuit. Elle dit que dans sept jours, elle s\'arrête. Et elle dit ton nom. Va aux Terrasses, trouve un récepteur. Marche, ne cours pas : ils entendent tout. »', then: () => { U.do.zone('terrasses'); } }) });
+  St.intro = () => U.note({ t: 'Station Halden, 7 h', x: 'Tu te réveilles sur un quai de métro, dans une veste qui n\'est pas la tienne. Dehors, la ville est allumée, propre, et vide. Ta montre est arrêtée à 3 h 17.', then: () => U.note({ t: 'Un vieil homme', x: '« Ah. Vivant. Je suis Ilyas. Il y a une voix à la radio depuis cette nuit. Elle dit que dans sept jours, elle s\'arrête. Et elle dit ton nom. Va aux Terrasses, trouve un récepteur. Marche, ne cours pas : ils entendent tout. »', then: () => { U.do.zone('terrasses'); U.do.but(); } }) });
 
   // ---------- événements ----------
   St.event = (where, then) => {
