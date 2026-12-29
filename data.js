@@ -65,7 +65,7 @@
   // x, y : position sur la carte (0 à 100). travel : minutes de marche.
   D.zones = {
     terrasses: { n: 'Les Terrasses', x: 26, y: 66, danger: 1, travel: 30, floor: '#6a5a4c', street: '#46535a', wall: '#72848c',
-      d: 'Des immeubles, des tables encore mises. Beaucoup à manger.', loot: { conserve: 19, barre: 9, boisson: 11, tissu: 22, ferraille: 12, elec: 5, bandage: 5 }, box: ['placard', 'frigo', 'commode'] },
+      d: 'Des immeubles, des tables encore mises. Beaucoup à manger.', loot: { conserve: 17, barre: 8, boisson: 10, tissu: 22, ferraille: 18, elec: 5, bandage: 5 }, box: ['placard', 'frigo', 'commode'] },
     hopital: { n: 'Hôpital Saint-Ode', x: 58, y: 74, danger: 2, travel: 45, floor: '#6f8584', street: '#435157', wall: '#8b9c9e',
       d: 'Les lits sont faits. Les perfusions coulent encore.', loot: { bandage: 24, trousse: 5, tissu: 20, boisson: 12, elec: 12, barre: 8, carburant: 4, residu: 5 }, box: ['armoire', 'chariot', 'commode'] },
     industrie: { n: 'Zone industrielle', x: 82, y: 50, danger: 2, travel: 60, need: 'pdb', floor: '#5d5751', street: '#4a4a46', wall: '#7d766a',
