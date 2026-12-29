@@ -81,17 +81,22 @@
   };
 
   // ---------- missions ----------
+  // ce qu'on possède en tout (sac et coffre), et la liste de ce qu'il faut : « ferraille 1 sur 4 »
+  G.own = (id) => (LS.S.bag[id] || 0) + (LS.S.stash[id] || 0);
+  G.recipe = (id) => D.recipes.find((r) => r.id === id);
+  const count = (need, get = G.own) => Object.entries(need).map(([k, v]) => `${D.items[k].n.toLowerCase()} ${Math.min(get(k), v)} sur ${v}`).join(', ');
+  const MAREN = { bandage: 3, residu: 1 };
   G.missions = () => {
     const S = LS.S, f = S.flags, o = [];
     if (S.mode === 'daily') return [{ main: 1, n: 'Défi du jour', d: 'Marque un maximum de points avant minuit : fouille, balises, Parasites.', at: 'ville', done: false }];
-    const add = (main, n, d, at, done) => o.push({ main, n, d, at, done: !!done });
+    const add = (main, n, d, at, done, s) => o.push({ main, n, d, at, done: !!done, s: s || d }); // s : version courte, affichée en ville
     add(1, 'Une voix dans le bruit', 'Trouve un récepteur radio aux Terrasses.', 'terrasses', f.recepteur);
     if (f.recepteur) {
       add(1, 'Fragment : la voix', 'Stabilise le premier fragment à l\'Hôpital Saint-Ode.', 'hopital', f.f1);
-      add(1, 'Fragment : le rythme', S.gear.pdb ? 'Stabilise le deuxième fragment en Zone industrielle.' : 'Fabrique un pied-de-biche pour entrer en Zone industrielle.', S.gear.pdb ? 'industrie' : 'etabli', f.f2);
-      add(1, 'Fragment : le lieu', f.carte ? 'Stabilise le troisième fragment à l\'Observatoire.' : 'Obtiens une carte d\'accès auprès du Dr Maren, à l\'hôpital.', f.carte ? 'observatoire' : 'hopital', f.f3);
+      add(1, 'Fragment : le rythme', S.gear.pdb ? 'Stabilise le deuxième fragment en Zone industrielle.' : `Fabrique un pied-de-biche à l'Atelier : ${count(G.need(G.recipe('pdb')))}. Il ouvre la Zone industrielle.`, S.gear.pdb ? 'industrie' : 'etabli', f.f2, !S.gear.pdb && `Pied-de-biche : ${count(G.need(G.recipe('pdb')))}.`);
+      add(1, 'Fragment : le lieu', f.carte ? 'Stabilise le troisième fragment à l\'Observatoire.' : `Apporte 3 bandages et 1 résidu au Dr Maren, à l'hôpital : elle a la carte de l'Observatoire. Dans ton sac : ${count(MAREN, (k) => S.bag[k] || 0)}.`, f.carte ? 'observatoire' : 'hopital', f.f3, !f.carte && `Pour le Dr Maren : ${count(MAREN, (k) => S.bag[k] || 0)}.`);
     }
-    if (G.frags() === 3) { add(1, 'Répondre', 'Fabrique l\'Antenne de poche.', 'etabli', S.gear.antenne); if (S.gear.antenne) add(1, 'Dernier signal', 'Monte à la Tour VESTA et active les trois relais.', 'tour', f.core); }
+    if (G.frags() === 3) { add(1, 'Répondre', `Fabrique l'Antenne de poche à l'Atelier : ${count(G.need(G.recipe('antenne')))}.`, 'etabli', S.gear.antenne, `Antenne : ${count(G.need(G.recipe('antenne')))}.`); if (S.gear.antenne) add(1, 'Dernier signal', 'Monte à la Tour VESTA et active les trois relais.', 'tour', f.core); }
     add(0, 'Le vieil opérateur', 'Apporte 3 pièces d\'électronique à Ilyas, au refuge.', 'refuge', S.npc.ilyas > 1);
     if (S.npc.maren) add(0, 'Serment', 'Apporte 3 bandages et 1 résidu au Dr Maren.', 'hopital', S.npc.maren > 1);
     if (S.npc.k7) add(0, 'Retour à l\'expéditeur', 'Répare K-7 : 2 pièces d\'électronique et 2 ferrailles.', 'industrie', S.npc.k7 > 1);

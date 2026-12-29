@@ -93,12 +93,18 @@
   const useTxt = (u) => [u.food && '+' + u.food + ' faim', u.en && '+' + u.en + ' énergie', u.hp && '+' + u.hp + ' santé'].filter(Boolean).join(', ');
   const contracts = () => LS.S.contracts.map((c) => { const s = G.contractState(c); return `<div class="ms ${c.done ? 'd' : ''}"><i></i><div style="flex:1"><b>${esc(s.t)}</b><br><span class="s">${c.done ? 'Rempli' : s.have + ' sur ' + c.n}, ${G.txt(c.gift)}</span></div></div>`; }).join('');
   const again = () => { if (U.mode === 'hub') U.hub(); else U.bag(U.bagTab); };
-  U.do.use = (k) => { LS.act('use', { id: k }); again(); }; U.do.in = (k) => { LS.act('stash', { id: k, all: 1 }); again(); }; U.do.out = (k) => { LS.act('stash', { id: k, back: 1 }); again(); }; U.do.allin = () => { LS.act('stashMats'); again(); }; U.do.dropi = (k) => { LS.act('drop', { id: k }); again(); }; U.do.arm = (k) => { LS.act('weapon', { id: k }); again(); }; U.do.craft = (k) => { LS.act('craft', { id: k }); again(); }; U.do.learn = (k) => { LS.act('learn', { id: k }); again(); };
+  U.do.use = (k) => { LS.act('use', { id: k }); again(); }; U.do.in = (k) => { LS.act('stash', { id: k, all: 1 }); again(); }; U.do.out = (k) => { LS.act('stash', { id: k, back: 1 }); again(); }; U.do.allin = () => { LS.act('stashMats'); again(); }; U.do.dropi = (k) => { LS.act('drop', { id: k }); again(); }; U.do.arm = (k) => { LS.act('weapon', { id: k }); again(); }; U.do.craft2 = (k) => { U.close(); LS.act('craft', { id: k }); again(); };
+  U.do.craft = (k) => { // garder de quoi faire le pied-de-biche tant qu'on ne l'a pas
+    const S = LS.S, use = G.need(G.recipe(k)).ferraille || 0, want = G.need(G.recipe('pdb')).ferraille;
+    if (S.mode === 'story' && U.mode === 'hub' && k !== 'pdb' && !S.gear.pdb && use && G.own('ferraille') - use < want) return U.open(`<h2>Garde ta ferraille ?</h2><p>Il te faut ${want} ferrailles pour le <b>pied-de-biche</b>, et il ouvre la suite de l'histoire. Après cette fabrication, il t'en restera ${G.own('ferraille') - use}.</p>${btn('close', 'Garder ma ferraille', '', 'go')}${btn('craft2', 'Fabriquer quand même', k)}`);
+    LS.act('craft', { id: k }); again();
+  }; U.do.learn = (k) => { LS.act('learn', { id: k }); again(); };
   // Ce qui manque avant de partir : soins laissés au coffre, zone trop dure, santé basse
   U.ready = (z) => {
     const S = LS.S, d = D.zones[z].danger, heal = (o) => (o.bandage || 0) + (o.trousse || 0), b = heal(S.bag), c = heal(S.stash), want = d > 1 ? d + 1 : 0, out = [];
     if (b < want) out.push(`Zone dangereuse : emporte au moins ${want} soins (bandages ou trousses). Dans ton sac : ${b}${c ? `, dans le coffre : ${c}` : ''}.`);
     else if (!b && c) out.push('Tu n\'as aucun soin sur toi. Ils sont restés dans le coffre.');
+    if (z === 'hopital' && S.mode === 'story' && S.flags.recepteur && !S.flags.carte && G.own('bandage') >= 3 && G.own('residu') && ((S.bag.bandage || 0) < 3 || !S.bag.residu)) out.push('Pour le Dr Maren, prends 3 bandages et 1 résidu dans ton coffre.');
     if (S.hp < G.maxHp() * 0.5) out.push('Ta santé est basse. Soigne-toi avant de partir.');
     return out;
   };
@@ -125,7 +131,7 @@
   U.quick = (k) => { if (!LS.world.on || LS.world.paused) return; if (k === 'leurre' || k === 'fusee') return LS.world.throwItem(k); const id = k === 'bandage' ? medPick() : foodPick(); if (LS.act('use', { id })) LS.world.float(useTxt(D.items[id].use), '#7fe3d4'); else LS.audio.play('no'); }; U.do.q = U.quick; U.do.sw = () => LS.act('weapon');
   let ho = 0; U.hud = (dt) => {
     if (U.mode !== 'zone' || !LS.S) return; const S = LS.S, w = (k, v) => { const e = $('#h-' + k); if (e) e.style.width = LS.clamp(v, 0, 100) + '%'; }; w('hp', (S.hp / G.maxHp()) * 100); w('fd', S.food); w('en', S.en); const P = LS.world.P(); P && w('st', P.st); if ((ho -= dt) > 0) return; ho = 0.2; const c = LS.world.cap, o = G.objective(); if (!$('#h-t')) return;
-    $('#h-t').textContent = `${D.zones[S.zone]?.n || ''}, ${G.clock()}`; $('#h-o').textContent = c ? `Reste dans le cercle : ${Math.max(0, Math.ceil(c.need - c.p))} s` : S.mode === 'daily' ? `Score ${G.score()}` : o ? (o.at === S.zone ? o.d : `Rentre par le métro (flèche blanche). Ensuite : ${o.d}`) : '';
+    $('#h-t').textContent = `${D.zones[S.zone]?.n || ''}, ${G.clock()}`; $('#h-o').textContent = c ? `Reste dans le cercle : ${Math.max(0, Math.ceil(c.need - c.p))} s` : S.mode === 'daily' ? `Score ${G.score()}` : o ? (o.at === S.zone ? o.s : `Fouille, puis rentre par le métro. Mission : ${o.s}`) : '';
     for (const k of ['bandage', 'conserve', 'leurre', 'fusee']) { const n = k === 'bandage' ? (S.bag.bandage || 0) + (S.bag.trousse || 0) : k === 'conserve' ? ['conserve', 'repas', 'barre', 'boisson'].reduce((a, x) => a + (S.bag[x] || 0), 0) : S.bag[k] || 0, b = $('#q-' + k); b.className = n ? '' : 'z'; $('em', b).textContent = n; } $('#h-w').textContent = D.weapons[S.weapon].n + (D.weapons[S.weapon].cells ? ' ' + (S.bag.cellule || 0) : ''); $('#t-e').className = LS.world.targetName ? 'hot' : '';
   };
 

@@ -32,6 +32,7 @@
   addEventListener('pointermove', (e) => { if (joy && e.pointerId === joy.id) { const dx = e.clientX - joy.x, dy = e.clientY - joy.y, l = Math.hypot(dx, dy), k = Math.min(1, l / 50); I.x = l > 8 ? (dx / l) * k : 0; I.y = l > 8 ? (dy / l) * k : 0; I.sprint = l > 78; const j = $('#joy'); if (j) { j.classList.toggle('run', I.sprint); j.firstChild.style.transform = `translate(${(dx / (l || 1)) * Math.min(l, 52)}px,${(dy / (l || 1)) * Math.min(l, 52)}px)`; } } else if (e.pointerType !== 'touch') mouse = e; });
   const end = (e) => { if (joy && e.pointerId === joy.id) { joy = null; I.x = I.y = 0; I.sprint = false; const j = $('#joy'); if (j) j.hidden = true; } else if (e.pointerType !== 'touch') I.fire = false; }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
   addEventListener('contextmenu', (e) => { if (e.target === cv) e.preventDefault(); });
+  addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, (e) => e.preventDefault());
   addEventListener('resize', () => { LS.scene.resize(); W.resize(); });
   document.addEventListener('visibilitychange', () => { LS.audio.pause(document.hidden); if (document.hidden) { G.save(); if (W.on && !U.isOpen()) U.do.set(); } }); addEventListener('pagehide', G.save);
 
